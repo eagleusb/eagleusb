@@ -3,6 +3,7 @@ package util
 import (
 	"log/slog"
 	"net/http"
+	"net/url"
 	"time"
 )
 
@@ -11,10 +12,19 @@ type loggingTransport struct {
 	log   *slog.Logger
 }
 
+func redactURL(u *url.URL) string {
+	redacted := *u
+	redacted.RawQuery = ""
+	redacted.Fragment = ""
+	return redacted.String()
+}
+
 func (t *loggingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	logURL := redactURL(req.URL)
+
 	t.log.Debug("http request",
 		"method", req.Method,
-		"url", req.URL.String(),
+		"url", logURL,
 	)
 
 	start := time.Now()
@@ -24,7 +34,7 @@ func (t *loggingTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	if err != nil {
 		t.log.Error("http error",
 			"method", req.Method,
-			"url", req.URL.String(),
+			"url", logURL,
 			"duration", duration,
 			"err", err,
 		)
@@ -33,7 +43,7 @@ func (t *loggingTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	t.log.Debug("http response",
 		"method", req.Method,
-		"url", req.URL.String(),
+		"url", logURL,
 		"status", resp.StatusCode,
 		"duration", duration,
 	)

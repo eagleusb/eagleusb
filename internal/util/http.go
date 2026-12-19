@@ -40,6 +40,6 @@ func NewClient() *http.Client {
 	}
 }
 
-func setUserAgent(req *http.Request) {
+func SetUserAgent(req *http.Request) {
 	req.Header.Set("User-Agent", userAgent)
 }

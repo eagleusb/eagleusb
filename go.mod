@@ -1,13 +1,10 @@
 module eagleusb/eagleusb
 
-go 1.26
+go 1.27.5
 
 require (
-	github.com/gen2brain/webp v0.5.5
-	golang.org/x/image v0.34.0
+	github.com/gen2brain/webp v0.6.4
+	golang.org/x/image v0.49.0
 )
 
-require (
-	github.com/ebitengine/purego v0.8.3 // indirect
-	github.com/tetratelabs/wazero v1.9.0 // indirect
-)
+require github.com/ebitengine/purego v0.10.1 // indirect

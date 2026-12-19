@@ -36,7 +36,7 @@ func SaveState(s State) error {
 		return fmt.Errorf("marshaling state: %w", err)
 	}
 
-	if err := os.WriteFile(stateFile, data, 0644); err != nil {
+	if err := os.WriteFile(stateFile, data, 0600); err != nil {
 		return fmt.Errorf("writing state: %w", err)
 	}
 

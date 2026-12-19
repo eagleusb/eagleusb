@@ -11,7 +11,7 @@ import (
 type templateData struct {
 	LastfmImagePath string
 	ImdbImagePath   string
-	BuildTimestamp   string
+	BuildTimestamp  string
 }
 
 func generateMarkdown(tmplPath string, data templateData) (string, error) {
