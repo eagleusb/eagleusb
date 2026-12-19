@@ -18,7 +18,7 @@ const (
 func Run(verbose bool) error {
 	log := util.Logger("lastfm")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 
 	log.Debug("fetching image", "url", imgURL)

@@ -8,22 +8,37 @@ import (
 	"image/png"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	webp "golang.org/x/image/webp"
+)
+
+const (
+	maxImageSize = 10 << 20 // 10 MB
+	minImageSize = 5 << 10  // 5 KB — below this is likely a blank placeholder
 )
 
 func FetchAndSaveImage(ctx context.Context, imageURL string, filename string) (string, error) {
 	client := NewClient()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, imageURL, nil)
+	u, err := url.Parse(imageURL)
+	if err != nil {
+		return "", fmt.Errorf("parsing URL: %w", err)
+	}
+	q := u.Query()
+	q.Set("_cb", fmt.Sprintf("%d", time.Now().Unix()))
+	u.RawQuery = q.Encode()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {
 		return "", fmt.Errorf("creating request: %w", err)
 	}
 
-	setUserAgent(req)
+	setBrowserHeaders(req, "https://songstitch.art/")
 
 	resp, err := client.Do(req)
 	if err != nil {
@@ -35,9 +50,13 @@ func FetchAndSaveImage(ctx context.Context, imageURL string, filename string) (s
 		return "", fmt.Errorf("unexpected status code: %d", resp.StatusCode)
 	}
 
-	data, err := io.ReadAll(resp.Body)
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxImageSize))
 	if err != nil {
 		return "", fmt.Errorf("reading response body: %w", err)
+	}
+
+	if len(data) < minImageSize {
+		return "", fmt.Errorf("image too small (%d bytes), likely a blank placeholder", len(data))
 	}
 
 	mimeType := resp.Header.Get("Content-Type")
