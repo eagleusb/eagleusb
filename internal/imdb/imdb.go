@@ -21,13 +21,27 @@ const (
 	tmdbFindURL   = "https://api.themoviedb.org/3/find/%s?external_source=imdb_id"
 	tmdbImageBase = "https://image.tmdb.org/t/p/w342"
 
+	maxJSONSize  = 1 << 20  // 1 MB
+	maxImageSize = 10 << 20 // 10 MB
+
 	colIMDBID     = 0
 	colYourRating = 1
 	colDateRated  = 2
 	colTitle      = 3
 	colURL        = 5
 	colYear       = 9
+
+	minColumns = 10
 )
+
+var expectedHeaders = map[int]string{
+	colIMDBID:     "Const",
+	colYourRating: "Your Rating",
+	colDateRated:  "Date Rated",
+	colTitle:      "Title",
+	colURL:        "URL",
+	colYear:       "Year",
+}
 
 type rating struct {
 	IMDBID     string
@@ -48,7 +62,7 @@ type tmdbFindResponse struct {
 	TVResults    []tmdbPosterResult `json:"tv_results"`
 }
 
-func Run(verbose bool) error {
+func Run() error {
 	log := util.Logger("imdb")
 
 	accessToken := os.Getenv(tmdbTokenEnv)
@@ -62,8 +76,6 @@ func Run(verbose bool) error {
 		return err
 	}
 
-	log.Info("processing ratings", "count", min(len(records)-1, 5))
-
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 
@@ -73,6 +85,7 @@ func Run(verbose bool) error {
 	for i := 1; i < len(records) && len(ratings) < 5; i++ {
 		r, err := parseRating(records[i])
 		if err != nil {
+			log.Warn("skipping invalid rating", "row", i, "err", err)
 			continue
 		}
 
@@ -85,6 +98,8 @@ func Run(verbose bool) error {
 
 		ratings = append(ratings, r)
 	}
+
+	log.Info("processing ratings", "count", len(ratings))
 
 	var posters []image.Image
 	for _, r := range ratings {
@@ -115,7 +130,7 @@ func Run(verbose bool) error {
 		}
 
 		if err := util.WriteReadme(state); err != nil {
-			return err
+			return fmt.Errorf("writing readme: %w", err)
 		}
 
 		log.Info("readme updated")
@@ -144,11 +159,35 @@ func readCSV(path string) ([][]string, error) {
 		return nil, fmt.Errorf("no data found in CSV file")
 	}
 
+	if err := validateHeaders(records[0]); err != nil {
+		return nil, fmt.Errorf("validating CSV headers: %w", err)
+	}
+
 	return records, nil
+}
+
+func validateHeaders(header []string) error {
+	if len(header) < minColumns {
+		return fmt.Errorf("expected at least %d columns, got %d", minColumns, len(header))
+	}
+	for col, expected := range expectedHeaders {
+		if col >= len(header) {
+			return fmt.Errorf("missing column %d (%s)", col, expected)
+		}
+		actual := strings.TrimSpace(header[col])
+		if actual != expected {
+			return fmt.Errorf("column %d: expected %q, got %q", col, expected, actual)
+		}
+	}
+	return nil
 }
 
 func parseRating(record []string) (rating, error) {
 	var r rating
+
+	if len(record) < minColumns {
+		return r, fmt.Errorf("expected at least %d columns, got %d", minColumns, len(record))
+	}
 
 	if v := record[colYourRating]; v != "" {
 		n, err := strconv.Atoi(v)
@@ -172,9 +211,10 @@ func parseRating(record []string) (rating, error) {
 
 	if v := record[colYear]; v != "" {
 		n, err := strconv.Atoi(v)
-		if err == nil {
-			r.Year = n
+		if err != nil {
+			return r, fmt.Errorf("parsing Year: %w", err)
 		}
+		r.Year = n
 	}
 
 	return r, nil
@@ -186,9 +226,13 @@ func fetchPoster(ctx context.Context, client *http.Client, token, imdbID string)
 		return nil, err
 	}
 
-	data, err := tmdbGet(ctx, client, token, posterURL)
+	data, contentType, err := tmdbGet(ctx, client, token, posterURL, maxImageSize)
 	if err != nil {
 		return nil, fmt.Errorf("downloading poster: %w", err)
+	}
+
+	if !strings.HasPrefix(contentType, "image/") {
+		return nil, fmt.Errorf("unexpected content type for poster: %s", contentType)
 	}
 
 	img, err := util.DecodeImage(data)
@@ -202,7 +246,7 @@ func fetchPoster(ctx context.Context, client *http.Client, token, imdbID string)
 func resolvePosterURL(ctx context.Context, client *http.Client, token, imdbID string) (string, error) {
 	findURL := fmt.Sprintf(tmdbFindURL, imdbID)
 
-	data, err := tmdbGet(ctx, client, token, findURL)
+	data, _, err := tmdbGet(ctx, client, token, findURL, maxJSONSize)
 	if err != nil {
 		return "", fmt.Errorf("searching TMDB: %w", err)
 	}
@@ -233,24 +277,30 @@ func firstPosterPath(r tmdbFindResponse) string {
 	return ""
 }
 
-func tmdbGet(ctx context.Context, client *http.Client, token, rawURL string) ([]byte, error) {
+func tmdbGet(ctx context.Context, client *http.Client, token, rawURL string, maxSize int64) ([]byte, string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
-		return nil, fmt.Errorf("creating request: %w", err)
+		return nil, "", fmt.Errorf("creating request: %w", err)
 	}
 
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Accept", "application/json")
+	util.SetUserAgent(req)
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("making request: %w", err)
+		return nil, "", fmt.Errorf("making request: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status %d", resp.StatusCode)
+		return nil, "", fmt.Errorf("unexpected status %d", resp.StatusCode)
 	}
 
-	return io.ReadAll(resp.Body)
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxSize))
+	if err != nil {
+		return nil, "", fmt.Errorf("reading response body: %w", err)
+	}
+
+	return data, resp.Header.Get("Content-Type"), nil
 }

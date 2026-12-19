@@ -37,7 +37,7 @@ func main() {
 		fs.BoolVar(&verbose, "verbose", false, "verbose output")
 		fs.Parse(os.Args[2:])
 		util.InitLogger(verbose)
-		if err := lastfm.Run(verbose); err != nil {
+		if err := lastfm.Run(); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
@@ -46,7 +46,7 @@ func main() {
 		fs.BoolVar(&verbose, "verbose", false, "verbose output")
 		fs.Parse(os.Args[2:])
 		util.InitLogger(verbose)
-		if err := imdb.Run(verbose); err != nil {
+		if err := imdb.Run(); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
@@ -55,11 +55,11 @@ func main() {
 		fs.BoolVar(&verbose, "verbose", false, "verbose output")
 		fs.Parse(os.Args[2:])
 		util.InitLogger(verbose)
-		if err := lastfm.Run(verbose); err != nil {
+		if err := lastfm.Run(); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		if err := imdb.Run(verbose); err != nil {
+		if err := imdb.Run(); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}

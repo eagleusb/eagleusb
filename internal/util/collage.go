@@ -8,7 +8,6 @@ import (
 	"image/jpeg"
 	"image/png"
 	"os"
-	"strings"
 	"time"
 
 	gen2brainwebp "github.com/gen2brain/webp"
@@ -24,13 +23,13 @@ type CollageOptions struct {
 func DecodeImage(data []byte) (image.Image, error) {
 	r := bytes.NewReader(data)
 
-	ct := detectContentType(data)
-	switch {
-	case strings.HasPrefix(ct, "image/webp"):
+	ct := DetectImageType(data)
+	switch ct {
+	case "image/webp":
 		return webp.Decode(r)
-	case strings.HasPrefix(ct, "image/jpeg"):
+	case "image/jpeg":
 		return jpeg.Decode(r)
-	case strings.HasPrefix(ct, "image/png"):
+	case "image/png":
 		return png.Decode(r)
 	default:
 		return nil, fmt.Errorf("unsupported image type: %s", ct)
@@ -98,22 +97,4 @@ func resizeImage(src image.Image, w, h int) image.Image {
 	dst := image.NewRGBA(image.Rect(0, 0, w, h))
 	xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, src.Bounds(), draw.Over, nil)
 	return dst
-}
-
-func detectContentType(data []byte) string {
-	if len(data) < 4 {
-		return ""
-	}
-
-	magic := string(data[:4])
-	switch {
-	case magic == "RIFF":
-		return "image/webp"
-	case data[0] == 0xFF && data[1] == 0xD8:
-		return "image/jpeg"
-	case data[0] == 0x89 && string(data[1:4]) == "PNG":
-		return "image/png"
-	default:
-		return ""
-	}
 }

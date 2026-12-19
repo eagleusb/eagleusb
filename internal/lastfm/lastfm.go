@@ -15,10 +15,10 @@ const (
 		`&textlocation=bottomcentre&webp=true`
 )
 
-func Run(verbose bool) error {
+func Run() error {
 	log := util.Logger("lastfm")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 
 	log.Debug("fetching image", "url", imgURL)
@@ -42,7 +42,7 @@ func Run(verbose bool) error {
 	}
 
 	if err := util.WriteReadme(state); err != nil {
-		return err
+		return fmt.Errorf("writing readme: %w", err)
 	}
 
 	log.Info("readme updated")
