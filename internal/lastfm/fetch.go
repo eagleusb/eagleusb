@@ -79,9 +79,12 @@ func FetchRecentTracks(ctx context.Context, client *http.Client, from int64, pag
 		return nil, 0, fmt.Errorf("unexpected status %d", resp.StatusCode)
 	}
 
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxRespSize))
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxRespSize+1))
 	if err != nil {
 		return nil, 0, fmt.Errorf("reading response: %w", err)
+	}
+	if int64(len(data)) > maxRespSize {
+		return nil, 0, fmt.Errorf("response exceeds %d bytes", maxRespSize)
 	}
 
 	var result recentTracksResponse
