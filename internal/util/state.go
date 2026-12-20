@@ -9,8 +9,9 @@ import (
 const stateFile = "data/state.json"
 
 type State struct {
-	LastfmImagePath string `json:"lastfm_image_path"`
-	ImdbImagePath   string `json:"imdb_image_path"`
+	LastfmHeatmap string `json:"lastfm_heatmap"`
+	LastfmTotal   int    `json:"lastfm_total"`
+	ImdbImagePath string `json:"imdb_image_path"`
 }
 
 func LoadState() (State, error) {
