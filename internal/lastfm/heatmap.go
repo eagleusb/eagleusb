@@ -15,22 +15,32 @@ const (
 	level4 = "█"
 )
 
-var dayLabels = []string{"Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"}
+var dayLabels = []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
 var monthLabels = []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
 
+const (
+	weeksPerMonth = 4
+	monthCount    = 12
+	cellWidth     = 2 // block char + trailing space
+	monthGap      = 1 // extra space between months
+)
+
 func RenderHeatmap(dailyCounts map[string]int, totalScrobbles int, weeks int) string {
+	// Force weeks to be a multiple of weeksPerMonth * monthCount for even columns
+	totalWeeks := weeksPerMonth * monthCount // 48 weeks = 12 even months
+
 	now := time.Now().UTC()
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 
 	endDate := today
-	startDate := today.AddDate(0, 0, -7*weeks+1)
+	startDate := today.AddDate(0, 0, -7*totalWeeks+1)
 	for startDate.Weekday() != time.Monday {
 		startDate = startDate.AddDate(0, 0, -1)
 	}
 
 	grid := make([][]int, 7)
 	for i := range grid {
-		grid[i] = make([]int, weeks)
+		grid[i] = make([]int, totalWeeks)
 	}
 
 	for d := startDate; !d.After(endDate); d = d.AddDate(0, 0, 1) {
@@ -39,45 +49,52 @@ func RenderHeatmap(dailyCounts map[string]int, totalScrobbles int, weeks int) st
 		daysSinceStart := int(d.Sub(startDate).Hours() / 24)
 		weekIdx := daysSinceStart / 7
 		dayIdx := daysSinceStart % 7
-		if weekIdx >= 0 && weekIdx < weeks && dayIdx >= 0 && dayIdx < 7 {
+		if weekIdx >= 0 && weekIdx < totalWeeks && dayIdx >= 0 && dayIdx < 7 {
 			grid[dayIdx][weekIdx] = count
 		}
 	}
 
 	thresholds := computeThresholds(grid)
 
+	// Calculate total row width: prefix + cells + month gaps
+	prefixWidth := 6 // " Mon  " = 6 chars
+	dataWidth := totalWeeks*cellWidth + (monthCount-1)*monthGap
+
 	var b strings.Builder
 
-	// Month header: 12 labels evenly spaced across the full width.
-	// Each month gets an equal share of columns regardless of actual days.
-	monthRow := make([]byte, weeks)
+	// Month header: each month gets exactly weeksPerMonth*cellWidth + monthGap chars
+	monthRow := make([]byte, dataWidth)
 	for i := range monthRow {
 		monthRow[i] = ' '
 	}
-	startMonth := int(startDate.Month()) // 1-12
-	for i := 0; i < 12; i++ {
-		pos := i * weeks / 12
-		m := (startMonth - 1 + i) % 12
-		label := monthLabels[m]
+	startMonth := int(startDate.Month()) - 1 // 0-indexed
+	for m := 0; m < monthCount; m++ {
+		pos := m * (weeksPerMonth*cellWidth + monthGap)
+		label := monthLabels[(startMonth+m)%12]
 		if pos+len(label) <= len(monthRow) {
 			copy(monthRow[pos:], label)
 		}
 	}
-	b.WriteString("    ")
+	b.WriteString(strings.Repeat(" ", prefixWidth))
 	b.WriteString(strings.TrimRight(string(monthRow), " "))
 	b.WriteString("\n")
 
-	// Data rows: 1 char per cell, no gaps
+	// Data rows
 	for day := 0; day < 7; day++ {
 		b.WriteString(fmt.Sprintf(" %s  ", dayLabels[day]))
-		for w := 0; w < weeks; w++ {
+		for w := 0; w < totalWeeks; w++ {
 			b.WriteString(intensityChar(grid[day][w], thresholds))
+			b.WriteString(" ")
+			// Add extra gap between months (every weeksPerMonth weeks)
+			if (w+1)%weeksPerMonth == 0 && w < totalWeeks-1 {
+				b.WriteString(" ")
+			}
 		}
 		b.WriteString("\n")
 	}
 
 	b.WriteString(fmt.Sprintf("\n %d scrobbles in the last year", totalScrobbles))
-	b.WriteString(fmt.Sprintf("  Less %s%s%s%s%s More\n", level0, level1, level2, level3, level4))
+	b.WriteString(fmt.Sprintf("  Less %s %s %s %s %s More\n", level0, level1, level2, level3, level4))
 
 	return b.String()
 }
