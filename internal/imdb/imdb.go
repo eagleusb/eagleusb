@@ -212,7 +212,7 @@ func parseRating(record []string) (rating, error) {
 	if v := record[colYear]; v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil {
-			return r, fmt.Errorf("parsing Year: %w", err)
+			return r, nil
 		}
 		r.Year = n
 	}
@@ -297,9 +297,12 @@ func tmdbGet(ctx context.Context, client *http.Client, token, rawURL string, max
 		return nil, "", fmt.Errorf("unexpected status %d", resp.StatusCode)
 	}
 
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxSize))
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxSize+1))
 	if err != nil {
 		return nil, "", fmt.Errorf("reading response body: %w", err)
+	}
+	if int64(len(data)) > maxSize {
+		return nil, "", fmt.Errorf("response body exceeds %d bytes", maxSize)
 	}
 
 	return data, resp.Header.Get("Content-Type"), nil

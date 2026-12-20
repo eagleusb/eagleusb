@@ -36,9 +36,12 @@ func FetchAndSaveImage(ctx context.Context, imageURL string, filename string) (s
 		return "", fmt.Errorf("unexpected status code: %d", resp.StatusCode)
 	}
 
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxImageSize))
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxImageSize+1))
 	if err != nil {
 		return "", fmt.Errorf("reading response body: %w", err)
+	}
+	if int64(len(data)) > maxImageSize {
+		return "", fmt.Errorf("image exceeds %d bytes", maxImageSize)
 	}
 
 	imageType := DetectImageType(data)
