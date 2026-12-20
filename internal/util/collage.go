@@ -98,3 +98,20 @@ func resizeImage(src image.Image, w, h int) image.Image {
 	xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, src.Bounds(), draw.Over, nil)
 	return dst
 }
+
+func DetectImageType(data []byte) string {
+	if len(data) < 12 {
+		return ""
+	}
+
+	switch {
+	case string(data[:4]) == "RIFF" && string(data[8:12]) == "WEBP":
+		return "image/webp"
+	case data[0] == 0xFF && data[1] == 0xD8:
+		return "image/jpeg"
+	case data[0] == 0x89 && string(data[1:4]) == "PNG":
+		return "image/png"
+	default:
+		return ""
+	}
+}
