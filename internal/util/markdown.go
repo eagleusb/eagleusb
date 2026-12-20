@@ -9,9 +9,10 @@ import (
 )
 
 type templateData struct {
-	LastfmImagePath string
-	ImdbImagePath   string
-	BuildTimestamp  string
+	LastfmHeatmap  string
+	LastfmTotal    int
+	ImdbImagePath  string
+	BuildTimestamp string
 }
 
 func generateMarkdown(tmplPath string, data templateData) (string, error) {
@@ -47,8 +48,9 @@ func WriteReadme(state State) error {
 	}()
 
 	markdown, err := generateMarkdown("tpl/README.md.tmpl", templateData{
-		LastfmImagePath: state.LastfmImagePath,
-		ImdbImagePath:   state.ImdbImagePath,
+		LastfmHeatmap: state.LastfmHeatmap,
+		LastfmTotal:   state.LastfmTotal,
+		ImdbImagePath: state.ImdbImagePath,
 	})
 	if err != nil {
 		return fmt.Errorf("generating markdown: %w", err)

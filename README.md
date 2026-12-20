@@ -14,9 +14,19 @@
 
 
 <details>
-<summary>🎵 top 5 albums of the week</summary>
+<summary>🎵 music heatmap</summary>
 
-<a href="https://www.last.fm/user/grumpylama"><img src="assets/img/lastfm-top-albums.webp" alt="top-week-albums" height="160"></a>
+<pre>      Jan      Feb      Mar      Apr      May      Jun      Jul      Aug      Sep      Oct      Nov      Dec
+ Mon  ▓ █ █ ▒  · ░ · ·  ░ ░ ▓ ·  ▒ · ░ ·  · ░ ▓ ▓  ▒ ░ ▒ ·  ░ █ █ ·  ░ ▒ █ ▓  ▓ · · ▓  ▓ ░ ▒ ▓  █ █ █ ▓  █ · ▓ ░ 
+ Tue  · · · █  ░ · ▒ ░  ░ ▓ ░ ·  █ · ▒ ·  · · ░ ░  · ▓ █ ▒  █ █ █ ▒  ▓ █ ▓ ▓  ░ · ░ ·  ▓ ▒ ▒ █  ░ ▒ ▓ ▓  ▒ █ · █ 
+ Wed  · · ▒ ·  · · ░ ·  ▓ · ▒ ·  ▓ · ░ ·  ░ · ░ ·  · ▓ · ·  · █ ▓ ▒  ▓ ▒ ▓ █  ▓ · ░ █  █ ▓ · ·  · ▒ █ █  · █ · ▒ 
+ Thu  · · ▒ ▒  ▓ ▒ ░ ░  ▓ ▒ ▒ ·  ░ ▓ ░ ·  ░ ░ ░ ·  · ▓ ▓ ░  █ ▒ ▒ █  · ▒ █ █  ▓ · ▒ █  ░ · ▒ ▓  █ ▓ ▓ ·  · ░ · █ 
+ Fri  · · · ▒  ░ · ▒ ▒  ▒ ▓ · ·  · · ░ ·  ░ · ░ ▓  · ▒ · ·  ░ █ ▒ ░  ▓ · █ ░  ▓ ░ ▓ ░  ░ · · ▒  · · · ░  ░ · · · 
+ Sat  · · ░ ·  ▒ · ░ ▒  ▒ · · ·  · · · ▒  · ▒ ░ ▓  · █ ▒ ·  ▓ █ █ ▓  · ▒ · ·  ▓ · · ▓  · █ █ ▒  █ ▒ ▒ █  · · ░ · 
+ Sun  ▓ · ▓ ·  · ▒ · ▒  ▓ ▒ · ▒  · · · ░  ░ ▒ ░ ▓  ▒ · ░ ·  █ · ▓ ▓  · █ █ ▒  ░ · ▒ █  · · · █  █ █ ▓ ·  █ ▓ · · 
+
+ 15529 scrobbles in the last year  Less · ░ ▒ ▓ █ More
+</pre>
 
 </details>
 
@@ -35,4 +45,4 @@
 >
 > ---
 >
-> built: 2026-12-20T05:30:48Z
+> built: 2026-12-20T12:36:18Z

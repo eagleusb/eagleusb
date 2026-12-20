@@ -12,11 +12,11 @@
 
 ---
 
-{{if .LastfmImagePath}}
+{{if .LastfmHeatmap}}
 <details>
-<summary>🎵 top 5 albums of the week</summary>
+<summary>🎵 music heatmap</summary>
 
-<a href="https://www.last.fm/user/grumpylama"><img src="{{.LastfmImagePath}}" alt="top-week-albums" height="160"></a>
+<pre>{{.LastfmHeatmap}}</pre>
 
 </details>
 {{end}}

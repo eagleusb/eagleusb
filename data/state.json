@@ -1,4 +1,5 @@
 {
-  "lastfm_image_path": "assets/img/lastfm-top-albums.webp",
+  "lastfm_heatmap": "      Jan      Feb      Mar      Apr      May      Jun      Jul      Aug      Sep      Oct      Nov      Dec\n Mon  ▓ █ █ ▒  · ░ · ·  ░ ░ ▓ ·  ▒ · ░ ·  · ░ ▓ ▓  ▒ ░ ▒ ·  ░ █ █ ·  ░ ▒ █ ▓  ▓ · · ▓  ▓ ░ ▒ ▓  █ █ █ ▓  █ · ▓ ░ \n Tue  · · · █  ░ · ▒ ░  ░ ▓ ░ ·  █ · ▒ ·  · · ░ ░  · ▓ █ ▒  █ █ █ ▒  ▓ █ ▓ ▓  ░ · ░ ·  ▓ ▒ ▒ █  ░ ▒ ▓ ▓  ▒ █ · █ \n Wed  · · ▒ ·  · · ░ ·  ▓ · ▒ ·  ▓ · ░ ·  ░ · ░ ·  · ▓ · ·  · █ ▓ ▒  ▓ ▒ ▓ █  ▓ · ░ █  █ ▓ · ·  · ▒ █ █  · █ · ▒ \n Thu  · · ▒ ▒  ▓ ▒ ░ ░  ▓ ▒ ▒ ·  ░ ▓ ░ ·  ░ ░ ░ ·  · ▓ ▓ ░  █ ▒ ▒ █  · ▒ █ █  ▓ · ▒ █  ░ · ▒ ▓  █ ▓ ▓ ·  · ░ · █ \n Fri  · · · ▒  ░ · ▒ ▒  ▒ ▓ · ·  · · ░ ·  ░ · ░ ▓  · ▒ · ·  ░ █ ▒ ░  ▓ · █ ░  ▓ ░ ▓ ░  ░ · · ▒  · · · ░  ░ · · · \n Sat  · · ░ ·  ▒ · ░ ▒  ▒ · · ·  · · · ▒  · ▒ ░ ▓  · █ ▒ ·  ▓ █ █ ▓  · ▒ · ·  ▓ · · ▓  · █ █ ▒  █ ▒ ▒ █  · · ░ · \n Sun  ▓ · ▓ ·  · ▒ · ▒  ▓ ▒ · ▒  · · · ░  ░ ▒ ░ ▓  ▒ · ░ ·  █ · ▓ ▓  · █ █ ▒  ░ · ▒ █  · · · █  █ █ ▓ ·  █ ▓ · · \n\n 15529 scrobbles in the last year  Less · ░ ▒ ▓ █ More\n",
+  "lastfm_total": 15529,
   "imdb_image_path": "assets/img/imdb-top-ratings.webp"
 }

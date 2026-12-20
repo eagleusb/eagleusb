@@ -13,7 +13,7 @@ import (
 const usageText = `Usage: stats <command> [flags]
 
 Commands:
-  lastfm  Fetch Last.fm top albums and update README
+  lastfm  Fetch Last.fm scrobbles and update README heatmap
   imdb    Fetch latest IMDB ratings and generate poster collage
   all     Run both lastfm and imdb and update README
   help    Show this help message

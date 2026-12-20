@@ -14,7 +14,8 @@ const (
 	defaultIdleConnTimeout     = 30 * time.Second
 	defaultMaxIdleConns        = 10
 	defaultMaxIdleConnsPerHost = 5
-	userAgent                  = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"
+
+	userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"
 )
 
 func NewClient() *http.Client {
@@ -39,7 +40,6 @@ func NewClient() *http.Client {
 		},
 	}
 }
-
 func SetUserAgent(req *http.Request) {
 	req.Header.Set("User-Agent", userAgent)
 }
