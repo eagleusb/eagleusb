@@ -15,7 +15,8 @@ const (
 	level4 = "█"
 )
 
-var dayLabels = []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
+var dayLabels = []string{"Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"}
+var monthLabels = []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
 
 func RenderHeatmap(dailyCounts map[string]int, totalScrobbles int, weeks int) string {
 	now := time.Now().UTC()
@@ -47,39 +48,36 @@ func RenderHeatmap(dailyCounts map[string]int, totalScrobbles int, weeks int) st
 
 	var b strings.Builder
 
-	// Month labels: placeholder row, then overlay labels at first week of each month
-	monthRow := make([]byte, weeks*2)
+	// Month header: 12 labels evenly spaced across the full width.
+	// Each month gets an equal share of columns regardless of actual days.
+	monthRow := make([]byte, weeks)
 	for i := range monthRow {
 		monthRow[i] = ' '
 	}
-	prevMonth := -1
-	for w := 0; w < weeks; w++ {
-		weekStart := startDate.AddDate(0, 0, w*7)
-		m := int(weekStart.Month())
-		if m != prevMonth {
-			label := weekStart.Format("Jan")
-			pos := w * 2
-			if pos+len(label) <= len(monthRow) {
-				copy(monthRow[pos:], label)
-			}
-			prevMonth = m
+	startMonth := int(startDate.Month()) // 1-12
+	for i := 0; i < 12; i++ {
+		pos := i * weeks / 12
+		m := (startMonth - 1 + i) % 12
+		label := monthLabels[m]
+		if pos+len(label) <= len(monthRow) {
+			copy(monthRow[pos:], label)
 		}
 	}
-	b.WriteString("     ")
+	b.WriteString("    ")
 	b.WriteString(strings.TrimRight(string(monthRow), " "))
 	b.WriteString("\n")
 
+	// Data rows: 1 char per cell, no gaps
 	for day := 0; day < 7; day++ {
 		b.WriteString(fmt.Sprintf(" %s  ", dayLabels[day]))
 		for w := 0; w < weeks; w++ {
 			b.WriteString(intensityChar(grid[day][w], thresholds))
-			b.WriteString(" ")
 		}
 		b.WriteString("\n")
 	}
 
 	b.WriteString(fmt.Sprintf("\n %d scrobbles in the last year", totalScrobbles))
-	b.WriteString(fmt.Sprintf("    Less %s %s %s %s %s More\n", level0, level1, level2, level3, level4))
+	b.WriteString(fmt.Sprintf("  Less %s%s%s%s%s More\n", level0, level1, level2, level3, level4))
 
 	return b.String()
 }
