@@ -25,7 +25,7 @@
  Sat  · ░ · ▒  · ░ ▒ ▒  · · · ·  · · ▒ ·  ▒ ░ ▓ ·  █ ▒ · ▓  █ █ ▓ ·  ▒ · · ▓  · · ▓ ·  █ █ ▒ █  ▒ ▒ █ ·  · ░ · ▒ 
  Sun  · ▓ · ·  ▒ · ▒ ▓  ▒ · ▒ ·  · · ░ ░  ▒ ░ ▓ ▒  · ░ · █  · ▓ ▓ ·  █ █ ▒ ░  · ▒ █ ·  · · █ █  █ ▓ · █  ▓ · · █ 
 
- 16030 scrobbles in the last year  Less · ░ ▒ ▓ █ More
+ 16064 scrobbles in the last year  Less · ░ ▒ ▓ █ More
 </pre>
 
 </details>
@@ -45,4 +45,4 @@
 >
 > ---
 >
-> built: 2026-12-31T07:04:13Z
+> built: 2027-01-01T07:28:08Z
